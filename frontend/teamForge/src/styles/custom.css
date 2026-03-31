@@ -1,0 +1,289 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background-color: #f5f6fa;
+  color: #2d3436;
+}
+
+.sidebar {
+  min-height: 100vh;
+  width: 240px;
+  background-color: #1e2a3a;
+  position: fixed;
+  top: 0;
+  left: 0;
+  padding: 20px 0;
+  z-index: 100;
+}
+
+.sidebar-brand {
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 700;
+  padding: 0 20px 20px;
+  border-bottom: 1px solid #2d3f54;
+  margin-bottom: 10px;
+}
+
+.sidebar-brand span {
+  color: #4dabf7;
+}
+
+.sidebar-link {
+  display: block;
+  color: #adb5bd;
+  text-decoration: none;
+  padding: 12px 20px;
+  font-size: 14px;
+  transition: all 0.2s;
+  border-left: 3px solid transparent;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+  color: #ffffff;
+  background-color: #2d3f54;
+  border-left-color: #4dabf7;
+}
+
+.sidebar-link svg {
+  margin-right: 10px;
+  width: 16px;
+}
+
+.main-content {
+  margin-left: 240px;
+  padding: 30px;
+  min-height: 100vh;
+}
+
+.topbar {
+  background: #ffffff;
+  padding: 16px 24px;
+  border-radius: 10px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+
+.topbar-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1e2a3a;
+}
+
+.stat-card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  border: none;
+  height: 100%;
+}
+
+.stat-card .stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  margin-bottom: 16px;
+}
+
+.stat-card .stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1e2a3a;
+}
+
+.stat-card .stat-label {
+  font-size: 13px;
+  color: #868e96;
+  margin-top: 4px;
+}
+
+.card-custom {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  border: none;
+  margin-bottom: 24px;
+}
+
+.card-custom-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1e2a3a;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f1f3f5;
+}
+
+.table-custom th {
+  background-color: #f8f9fa;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #868e96;
+  border-bottom: 1px solid #dee2e6;
+  padding: 12px 16px;
+}
+
+.table-custom td {
+  padding: 14px 16px;
+  font-size: 14px;
+  color: #495057;
+  border-bottom: 1px solid #f1f3f5;
+  vertical-align: middle;
+}
+
+.table-custom tr:last-child td {
+  border-bottom: none;
+}
+
+.badge-profit {
+  background-color: #d3f9d8;
+  color: #2b8a3e;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badge-loss {
+  background-color: #ffe3e3;
+  color: #c92a2a;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badge-permanent {
+  background-color: #e7f5ff;
+  color: #1971c2;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badge-contractual {
+  background-color: #fff3bf;
+  color: #e67700;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.login-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1e2a3a 0%, #2d3f54 100%);
+}
+
+.login-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 40px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+
+.login-logo {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1e2a3a;
+  margin-bottom: 8px;
+}
+
+.login-logo span {
+  color: #4dabf7;
+}
+
+.btn-primary-custom {
+  background-color: #1971c2;
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  font-weight: 600;
+  width: 100%;
+  font-size: 15px;
+  transition: background 0.2s;
+}
+
+.btn-primary-custom:hover {
+  background-color: #1864ab;
+}
+
+.form-control-custom {
+  border-radius: 8px;
+  border: 1px solid #dee2e6;
+  padding: 12px 14px;
+  font-size: 14px;
+}
+
+.form-control-custom:focus {
+  border-color: #4dabf7;
+  box-shadow: 0 0 0 3px rgba(77, 171, 247, 0.15);
+}
+
+.financial-card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 20px 24px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  text-align: center;
+  height: 100%;
+}
+
+.financial-card .amount {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1e2a3a;
+  margin: 8px 0 4px;
+}
+
+.financial-card .label {
+  font-size: 12px;
+  color: #868e96;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.financial-card.revenue { border-top: 4px solid #51cf66; }
+.financial-card.expense { border-top: 4px solid #ff6b6b; }
+.financial-card.profit  { border-top: 4px solid #339af0; }
+
+.alert-custom {
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 14px;
+  border: none;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: #adb5bd;
+}
+
+.empty-state p {
+  font-size: 14px;
+  margin-top: 8px;
+}
