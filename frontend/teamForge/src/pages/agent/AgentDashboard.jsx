@@ -82,6 +82,47 @@ const AgentDashboard = () => {
       <Sidebar />
       <div className="main-content">
         <Navbar title={`Welcome, ${user?.name}`} />
+          {summary && (
+            <div style={{
+              background: '#1e2a3a',
+              borderRadius: 10,
+              padding: '14px 20px',
+              marginBottom: 24,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between'
+            }}>
+              <div>
+                <div style={{
+                  fontSize: 11,
+                  color: '#adb5bd',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em',
+                  marginBottom: 4
+                }}>
+                  Your Company
+                </div>
+                <div style={{
+                  fontSize: 18,
+                  fontWeight: 700,
+                  color: '#ffffff'
+                }}>
+                  {summary.companyName}
+                </div>
+              </div>
+              <div style={{
+                background: summary.profitStatus
+                  === 'PROFIT' ? '#2b8a3e' : '#c92a2a',
+                color: '#fff',
+                padding: '6px 16px',
+                borderRadius: 20,
+                fontSize: 13,
+                fontWeight: 600
+              }}>
+                {summary.profitStatus}
+              </div>
+            </div>
+          )}
 
         {loading ? (
           <div className="text-center py-5">

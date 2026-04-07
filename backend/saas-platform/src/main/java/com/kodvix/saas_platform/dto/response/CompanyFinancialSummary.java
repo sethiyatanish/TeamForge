@@ -20,6 +20,8 @@ public class CompanyFinancialSummary {
 
     // financial numbers
     private BigDecimal totalRevenue;
+    private BigDecimal employeeExpense;
+    private BigDecimal infraExpense;
     private BigDecimal totalExpense;
     private BigDecimal netProfit;
 

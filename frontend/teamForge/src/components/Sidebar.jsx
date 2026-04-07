@@ -1,10 +1,12 @@
+import { useState, useEffect } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { getMyCompany } from '../api/companyApi'
 
 const AdminLinks = () => (
   <>
-    <NavLink to="/admin"
-      end className={({ isActive }) =>
+    <NavLink to="/admin" end
+      className={({ isActive }) =>
         `sidebar-link ${isActive ? 'active' : ''}`}>
       Dashboard
     </NavLink>
@@ -23,8 +25,8 @@ const AdminLinks = () => (
 
 const AgentLinks = () => (
   <>
-    <NavLink to="/agent"
-      end className={({ isActive }) =>
+    <NavLink to="/agent" end
+      className={({ isActive }) =>
         `sidebar-link ${isActive ? 'active' : ''}`}>
       Dashboard
     </NavLink>
@@ -43,6 +45,11 @@ const AgentLinks = () => (
         `sidebar-link ${isActive ? 'active' : ''}`}>
       Assignments
     </NavLink>
+    <NavLink to="/agent/expenses"
+      className={({ isActive }) =>
+        `sidebar-link ${isActive ? 'active' : ''}`}>
+      Expenses
+    </NavLink>
     <NavLink to="/agent/financials"
       className={({ isActive }) =>
         `sidebar-link ${isActive ? 'active' : ''}`}>
@@ -54,6 +61,16 @@ const AgentLinks = () => (
 const Sidebar = () => {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const [companyName, setCompanyName] = useState('')
+
+  useEffect(() => {
+    if (user?.role === 'AGENT') {
+      getMyCompany()
+        .then(res =>
+          setCompanyName(res.data.data?.name || ''))
+        .catch(() => {})
+    }
+  }, [user])
 
   const handleLogout = () => {
     logout()
@@ -69,30 +86,43 @@ const Sidebar = () => {
       <div style={{ padding: '10px 0' }}>
         {user?.role === 'ADMIN'
           ? <AdminLinks />
-          : <AgentLinks />
-        }
+          : <AgentLinks />}
       </div>
 
       <div style={{
-        position: 'absolute',
-        bottom: 0, width: '100%',
+        position: 'absolute', bottom: 0,
+        width: '100%',
         borderTop: '1px solid #2d3f54',
         padding: '16px 20px'
       }}>
         <div style={{
-          fontSize: '12px', color: '#adb5bd',
-          marginBottom: '4px'
+          fontSize: '13px', color: '#ffffff',
+          fontWeight: 600, marginBottom: 2
         }}>
           {user?.name}
         </div>
+
+        {user?.role === 'AGENT' && companyName && (
+          <div style={{
+            fontSize: '11px',
+            color: '#4dabf7',
+            marginBottom: 4
+          }}>
+            {companyName}
+          </div>
+        )}
+
         <div style={{
-          fontSize: '11px', color: '#4dabf7',
-          marginBottom: '12px'
+          fontSize: '11px',
+          color: '#adb5bd',
+          marginBottom: 12
         }}>
           {user?.role}
         </div>
+
         <button
-          className="btn btn-sm btn-outline-danger w-100"
+          className="btn btn-sm
+                     btn-outline-danger w-100"
           onClick={handleLogout}>
           Logout
         </button>

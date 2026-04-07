@@ -13,6 +13,7 @@ import Projects       from './src/pages/agent/Projects'
 import Employees      from './src/pages/agent/Employees'
 import Assignments    from './src/pages/agent/Assignments'
 import Financials     from './src/pages/agent/Financials'
+import Expenses       from './src/pages/agent/Expenses'
 
 function App() {
   return (
@@ -65,6 +66,11 @@ function App() {
           <Route path="/agent/financials" element={
             <PrivateRoute role="AGENT">
               <Financials />
+            </PrivateRoute>
+          } />
+          <Route path="/agent/expenses" element={
+            <PrivateRoute role="AGENT">
+              <Expenses />
             </PrivateRoute>
           } />
 
