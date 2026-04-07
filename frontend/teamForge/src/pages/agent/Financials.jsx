@@ -82,63 +82,58 @@ const Financials = () => {
                 }}>
                   Company Overview
                 </div>
+
+                {/* 🔥 Updated Financial Cards */}
                 <div className="row g-3 mb-4">
                   <div className="col-md-3">
-                    <div className="financial-card
-                                    revenue">
-                      <div className="label">
-                        Total Revenue
-                      </div>
+                    <div className="financial-card revenue">
+                      <div className="label">Total Revenue</div>
                       <div className="amount">
-                        ₹{summary.totalRevenue
-                            ?.toLocaleString(
-                              'en-IN')}
+                        ₹{summary.totalRevenue?.toLocaleString('en-IN')}
                       </div>
                     </div>
                   </div>
+
                   <div className="col-md-3">
-                    <div className="financial-card
-                                    expense">
-                      <div className="label">
-                        Total Expense
-                      </div>
-                      <div className="amount">
-                        ₹{summary.totalExpense
-                            ?.toLocaleString(
-                              'en-IN')}
+                    <div className="financial-card expense">
+                      <div className="label">Employee Expense</div>
+                      <div className="amount" style={{ fontSize: 20 }}>
+                        ₹{summary.employeeExpense?.toLocaleString('en-IN')}
                       </div>
                     </div>
                   </div>
+
                   <div className="col-md-3">
-                    <div className="financial-card
-                                    profit">
-                      <div className="label">
-                        Net Profit
+                    <div
+                      className="financial-card"
+                      style={{ borderTop: '4px solid #e67700' }}
+                    >
+                      <div className="label" style={{ color: '#e67700' }}>
+                        Infra Expense
                       </div>
-                      <div className="amount">
-                        ₹{summary.netProfit
-                            ?.toLocaleString(
-                              'en-IN')}
+                      <div
+                        className="amount"
+                        style={{ fontSize: 20, color: '#e67700' }}
+                      >
+                        ₹{summary.infraExpense?.toLocaleString('en-IN')}
                       </div>
                     </div>
                   </div>
+
                   <div className="col-md-3">
-                    <div className="financial-card"
-                         style={{
-                           borderTop: '4px solid #adb5bd'
-                         }}>
-                      <div className="label">
-                        Status
+                    <div className="financial-card profit">
+                      <div className="label">Net Profit</div>
+                      <div className="amount">
+                        ₹{summary.netProfit?.toLocaleString('en-IN')}
                       </div>
-                      <div className="amount"
-                           style={{ fontSize: 18,
-                                    marginTop: 12 }}>
-                        <span className={
-                          summary.profitStatus
-                            === 'PROFIT'
-                            ? 'badge-profit'
-                            : 'badge-loss'
-                        }>
+                      <div style={{ marginTop: 8 }}>
+                        <span
+                          className={
+                            summary.profitStatus === 'PROFIT'
+                              ? 'badge-profit'
+                              : 'badge-loss'
+                          }
+                        >
                           {summary.profitStatus}
                         </span>
                       </div>
@@ -146,46 +141,85 @@ const Financials = () => {
                   </div>
                 </div>
 
-                {/* Project Type Breakdown */}
+                {/* 🔥 Expense Breakdown Row */}
+                <div
+                  style={{
+                    background: '#f8f9fa',
+                    borderRadius: 10,
+                    padding: '12px 20px',
+                    marginBottom: 24,
+                    display: 'flex',
+                    gap: 32,
+                    fontSize: 13
+                  }}
+                >
+                  <span style={{ color: '#868e96' }}>
+                    Total Expense Breakdown:
+                  </span>
+
+                  <span>
+                    Employee Cost{' '}
+                    <strong>
+                      ₹{summary.employeeExpense?.toLocaleString('en-IN')}
+                    </strong>
+                  </span>
+
+                  <span>+</span>
+
+                  <span>
+                    Infrastructure{' '}
+                    <strong>
+                      ₹{summary.infraExpense?.toLocaleString('en-IN')}
+                    </strong>
+                  </span>
+
+                  <span>=</span>
+
+                  <span>
+                    Total{' '}
+                    <strong style={{ color: '#c92a2a' }}>
+                      ₹{summary.totalExpense?.toLocaleString('en-IN')}
+                    </strong>
+                  </span>
+                </div>
+
+                {/* Existing Project Type Breakdown (UNCHANGED) */}
                 <div className="row g-3 mb-4">
-                  {summary.revenueByProjectType
-                    ?.map((t, i) => (
+                  {summary.revenueByProjectType?.map((t, i) => (
                     <div className="col-md-3" key={i}>
-                      <div style={{
-                        background: '#fff',
-                        borderRadius: 12,
-                        padding: '16px 20px',
-                        boxShadow:
-                          '0 1px 4px rgba(0,0,0,0.06)'
-                      }}>
-                        <div style={{
-                          marginBottom: 8
-                        }}>
-                          <span className={
-                            t.projectType
-                              === 'PERMANENT'
-                              ? 'badge-permanent'
-                              : 'badge-contractual'
-                          }>
+                      <div
+                        style={{
+                          background: '#fff',
+                          borderRadius: 12,
+                          padding: '16px 20px',
+                          boxShadow: '0 1px 4px rgba(0,0,0,0.06)'
+                        }}
+                      >
+                        <div style={{ marginBottom: 8 }}>
+                          <span
+                            className={
+                              t.projectType === 'PERMANENT'
+                                ? 'badge-permanent'
+                                : 'badge-contractual'
+                            }
+                          >
                             {t.projectType}
                           </span>
                         </div>
-                        <div style={{
-                          fontSize: 20,
-                          fontWeight: 700
-                        }}>
-                          ₹{t.totalRevenue
-                              ?.toLocaleString(
-                                'en-IN')}
+
+                        <div style={{ fontSize: 20, fontWeight: 700 }}>
+                          ₹{t.totalRevenue?.toLocaleString('en-IN')}
                         </div>
-                        <div style={{
-                          fontSize: 12,
-                          color: '#868e96',
-                          marginTop: 4
-                        }}>
+
+                        <div
+                          style={{
+                            fontSize: 12,
+                            color: '#868e96',
+                            marginTop: 4
+                          }}
+                        >
                           {t.projectCount} project
-                          {t.projectCount !== 1
-                            ? 's' : ''}
+                          {t.projectCount !== 1 ? 's' : ''}
                         </div>
                       </div>
                     </div>

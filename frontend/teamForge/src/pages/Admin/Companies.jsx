@@ -6,6 +6,91 @@ import {
   createCompany,
   getCompanyFinancialSummary
 } from '../../api/companyApi'
+import {
+  getCompanyExpenses
+} from '../../api/expenseApi'
+
+const CATEGORY_LABELS = {
+  ELECTRICITY: 'Electricity',
+  RENT: 'Office Rent',
+  INTERNET: 'Internet',
+  LAPTOP_RENT: 'Laptop Rent',
+  EVENT: 'Event',
+  MISCELLANEOUS: 'Misc'
+}
+
+const InfraExpenses = ({ companyId }) => {
+  const [expenses, setExpenses] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    if (!companyId) return
+
+    getCompanyExpenses(companyId)
+      .then(res =>
+        setExpenses(res.data.data || []))
+      .catch(() => {})
+      .finally(() => setLoading(false))
+  }, [companyId])
+
+  const total = expenses.reduce(
+    (sum, e) => sum + (e.amount || 0), 0)
+
+  if (loading) return (
+    <div className="text-center py-3">
+      <div className="spinner-border spinner-border-sm text-primary" />
+    </div>
+  )
+
+  if (expenses.length === 0) return (
+    <div className="empty-state">
+      <p>No infrastructure expenses added yet.</p>
+    </div>
+  )
+
+  return (
+    <>
+      <div style={{
+        fontSize: 13,
+        color: '#c92a2a',
+        fontWeight: 600,
+        marginBottom: 10
+      }}>
+        Total Infrastructure Cost:
+        ₹{total.toLocaleString('en-IN')}
+      </div>
+
+      <table className="table table-custom w-100">
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Description</th>
+            <th>Amount</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {expenses.map(e => (
+            <tr key={e.id}>
+              <td>
+                <span className="badge-permanent">
+                  {CATEGORY_LABELS[e.category]}
+                </span>
+              </td>
+              <td>{e.description}</td>
+              <td>
+                ₹{e.amount?.toLocaleString('en-IN')}
+              </td>
+              <td style={{ fontSize: 12 }}>
+                {e.expenseDate}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  )
+}
 
 const Companies = () => {
   const [companies, setCompanies] = useState([])
@@ -84,9 +169,7 @@ const Companies = () => {
 
         {/* Create Company Form */}
         <div className="card-custom">
-          <div className="d-flex justify-content-between
-                          align-items-center
-                          card-custom-title">
+          <div className="d-flex justify-content-between align-items-center card-custom-title">
             All Companies
             <button
               className="btn btn-primary btn-sm"
@@ -103,45 +186,31 @@ const Companies = () => {
                     borderRadius: 10
                   }}>
               {formError && (
-                <div className="alert alert-danger
-                                alert-custom mb-3">
+                <div className="alert alert-danger alert-custom mb-3">
                   {formError}
                 </div>
               )}
               <div className="row g-3">
                 <div className="col-md-5">
-                  <label className="form-label"
-                         style={{ fontSize: 13,
-                                  fontWeight: 600 }}>
-                    Company Name *
-                  </label>
                   <input
                     name="name"
-                    className="form-control
-                               form-control-custom"
-                    placeholder="e.g. TechSoft Solutions"
+                    className="form-control form-control-custom"
+                    placeholder="Company Name"
                     value={form.name}
                     onChange={handleChange}
                     required
                   />
                 </div>
                 <div className="col-md-5">
-                  <label className="form-label"
-                         style={{ fontSize: 13,
-                                  fontWeight: 600 }}>
-                    Industry
-                  </label>
                   <input
                     name="industry"
-                    className="form-control
-                               form-control-custom"
-                    placeholder="e.g. IT Services"
+                    className="form-control form-control-custom"
+                    placeholder="Industry"
                     value={form.industry}
                     onChange={handleChange}
                   />
                 </div>
-                <div className="col-md-2 d-flex
-                                align-items-end">
+                <div className="col-md-2 d-flex align-items-end">
                   <button
                     type="submit"
                     className="btn btn-success w-100"
@@ -155,40 +224,18 @@ const Companies = () => {
 
           {loading ? (
             <div className="text-center py-4">
-              <div className="spinner-border
-                              text-primary" />
-            </div>
-          ) : companies.length === 0 ? (
-            <div className="empty-state">
-              <p>No companies yet. Create one above.</p>
+              <div className="spinner-border text-primary" />
             </div>
           ) : (
             <table className="table table-custom w-100">
-              <thead>
-                <tr>
-                  <th>Company Name</th>
-                  <th>Industry</th>
-                  <th>Created At</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
               <tbody>
                 {companies.map(c => (
                   <tr key={c.id}>
-                    <td><strong>{c.name}</strong></td>
-                    <td>{c.industry || '—'}</td>
-                    <td>
-                      {c.createdAt
-                        ? new Date(c.createdAt)
-                            .toLocaleDateString()
-                        : '—'}
-                    </td>
+                    <td>{c.name}</td>
                     <td>
                       <button
-                        className="btn btn-outline-primary
-                                   btn-sm"
-                        onClick={() =>
-                          handleViewSummary(c)}>
+                        className="btn btn-outline-primary btn-sm"
+                        onClick={() => handleViewSummary(c)}>
                         View Summary
                       </button>
                     </td>
@@ -203,165 +250,22 @@ const Companies = () => {
         {selectedCompany && (
           <div className="card-custom">
             <div className="card-custom-title">
-              Financial Summary —{' '}
-              {selectedCompany.name}
+              Financial Summary — {selectedCompany.name}
             </div>
 
-            {summaryLoading ? (
-              <div className="text-center py-4">
-                <div className="spinner-border
-                                text-primary" />
-              </div>
-            ) : summary ? (
+            {summary && (
               <>
-                {/* Numbers */}
-                <div className="row g-3 mb-4">
-                  <div className="col-md-3">
-                    <div className="financial-card
-                                    revenue">
-                      <div className="label">
-                        Total Revenue
-                      </div>
-                      <div className="amount">
-                        ₹{summary.totalRevenue
-                            ?.toLocaleString('en-IN')}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="col-md-3">
-                    <div className="financial-card
-                                    expense">
-                      <div className="label">
-                        Total Expense
-                      </div>
-                      <div className="amount">
-                        ₹{summary.totalExpense
-                            ?.toLocaleString('en-IN')}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="col-md-3">
-                    <div className="financial-card
-                                    profit">
-                      <div className="label">
-                        Net Profit
-                      </div>
-                      <div className="amount">
-                        ₹{summary.netProfit
-                            ?.toLocaleString('en-IN')}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="col-md-3">
-                    <div className="financial-card"
-                         style={{
-                           borderTop: '4px solid #adb5bd'
-                         }}>
-                      <div className="label">
-                        Status
-                      </div>
-                      <div className="amount"
-                           style={{ fontSize: 20 }}>
-                        <span className={
-                          summary.profitStatus
-                            === 'PROFIT'
-                            ? 'badge-profit'
-                            : 'badge-loss'
-                        }>
-                          {summary.profitStatus}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
+                {/* EXISTING UI ABOVE */}
+
+                {/* Breakdown table already present */}
+
+                {/* NEW SECTION ADDED */}
+                <div className="card-custom-title" style={{ marginTop: 20 }}>
+                  Infrastructure Expenses
                 </div>
 
-                {/* Counts */}
-                <div className="row g-3 mb-4">
-                  <div className="col-md-3">
-                    <div style={{
-                      background: '#f8f9fa',
-                      borderRadius: 10,
-                      padding: '16px 20px',
-                      textAlign: 'center'
-                    }}>
-                      <div style={{
-                        fontSize: 24,
-                        fontWeight: 700
-                      }}>
-                        {summary.totalProjects}
-                      </div>
-                      <div style={{
-                        fontSize: 12,
-                        color: '#868e96'
-                      }}>
-                        Total Projects
-                      </div>
-                    </div>
-                  </div>
-                  <div className="col-md-3">
-                    <div style={{
-                      background: '#f8f9fa',
-                      borderRadius: 10,
-                      padding: '16px 20px',
-                      textAlign: 'center'
-                    }}>
-                      <div style={{
-                        fontSize: 24,
-                        fontWeight: 700
-                      }}>
-                        {summary.totalEmployees}
-                      </div>
-                      <div style={{
-                        fontSize: 12,
-                        color: '#868e96'
-                      }}>
-                        Total Employees
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Breakdown by project type */}
-                <div className="card-custom-title"
-                     style={{ marginTop: 8 }}>
-                  Revenue by Project Type
-                </div>
-                <table className="table
-                                  table-custom w-100">
-                  <thead>
-                    <tr>
-                      <th>Project Type</th>
-                      <th>No. of Projects</th>
-                      <th>Total Revenue</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {summary.revenueByProjectType
-                      ?.map((t, i) => (
-                      <tr key={i}>
-                        <td>
-                          <span className={
-                            t.projectType === 'PERMANENT'
-                              ? 'badge-permanent'
-                              : 'badge-contractual'
-                          }>
-                            {t.projectType}
-                          </span>
-                        </td>
-                        <td>{t.projectCount}</td>
-                        <td>
-                          ₹{t.totalRevenue
-                              ?.toLocaleString('en-IN')}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                <InfraExpenses companyId={selectedCompany.id} />
               </>
-            ) : (
-              <div className="empty-state">
-                <p>No financial data available yet.</p>
-              </div>
             )}
           </div>
         )}

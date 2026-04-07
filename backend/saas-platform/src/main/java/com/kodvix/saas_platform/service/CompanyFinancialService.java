@@ -26,11 +26,15 @@ public class CompanyFinancialService {
     private final ProjectRepository projectRepository;
     private final AssignmentRepository assignmentRepository;
     private final EmployeeRepository employeeRepository;
+    private final CompanyExpenseService companyExpenseService;
 
     public CompanyFinancialSummary getSummary(
             UUID companyId, User requestingUser) {
 
         // validate access
+        Company company = companyRepository.findById(companyId)
+                .orElseThrow(() -> new RuntimeException("Company not found"));
+        
         boolean isAdmin = requestingUser.getRole()
                 .name().equals("ADMIN");
         boolean isAgentOfCompany =
@@ -43,24 +47,30 @@ public class CompanyFinancialService {
                     "Access denied to this company");
         }
 
-        // fetch company
-        Company company = companyRepository
-                .findById(companyId)
-                .orElseThrow(() ->
-                        new RuntimeException(
-                                "Company not found"));
-
-        // financial calculations
-        // single DB query each — no loops
+        // total revenue — single DB query
         BigDecimal totalRevenue = projectRepository
                 .sumRevenueByCompanyId(companyId);
 
-        BigDecimal totalExpense = assignmentRepository
-                .sumExpenseByCompanyId(companyId);
+        // employee expense from assignments
+        BigDecimal employeeExpense =
+                assignmentRepository
+                        .sumExpenseByCompanyId(companyId);
 
+        // infrastructure expense
+        // from company_expenses table
+        BigDecimal infraExpense =
+                companyExpenseService
+                        .getTotalInfraExpense(companyId);
+
+        // total expense = both combined
+        BigDecimal totalExpense = employeeExpense
+                .add(infraExpense);
+
+        // net profit
         BigDecimal netProfit = totalRevenue
                 .subtract(totalExpense);
 
+        // profit status
         String profitStatus = netProfit
                 .compareTo(BigDecimal.ZERO) >= 0
                 ? "PROFIT" : "LOSS";
@@ -79,12 +89,14 @@ public class CompanyFinancialService {
                             BigDecimal revenue =
                                     projectRepository
                                             .sumRevenueByCompanyIdAndProjectType(
-                                                    companyId, type);
+                                                    companyId,
+                                                    type);
                             long count = projectRepository
                                     .findByCompanyId(companyId)
                                     .stream()
-                                    .filter(p -> p.getProjectType()
-                                            == type)
+                                    .filter(p ->
+                                            p.getProjectType()
+                                                    == type)
                                     .count();
                             return ProjectTypeSummary.builder()
                                     .projectType(type.name())
@@ -100,6 +112,8 @@ public class CompanyFinancialService {
                 .totalProjects(totalProjects)
                 .totalEmployees(totalEmployees)
                 .totalRevenue(totalRevenue)
+                .employeeExpense(employeeExpense)
+                .infraExpense(infraExpense)
                 .totalExpense(totalExpense)
                 .netProfit(netProfit)
                 .profitStatus(profitStatus)
