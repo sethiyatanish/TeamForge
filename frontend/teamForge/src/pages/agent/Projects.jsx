@@ -4,6 +4,7 @@ import Navbar from '../../components/Navbar'
 import {
   getMyProjects,
   createProject,
+  updateProject,
   getProjectFinancials
 } from '../../api/projectApi'
 
@@ -13,12 +14,19 @@ const Projects = () => {
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState({
     name: '',
+    description: '',
+    startDate: '',
+    endDate: '',
     projectType: 'CONTRACTUAL',
     actualRevenue: ''
   })
   const [formError, setFormError] = useState('')
   const [formLoading, setFormLoading] =
     useState(false)
+
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value })
+  }
   const [selectedProject, setSelectedProject] =
     useState(null)
   const [financials, setFinancials] = useState(null)
@@ -31,43 +39,64 @@ const Projects = () => {
   const fetchProjects = async () => {
     try {
       const res = await getMyProjects()
+      console.log('Fetched projects:', res.data.data)
       setProjects(res.data.data || [])
     } catch (err) {
-      console.error(err)
+      console.error('Error fetching projects:', err)
     } finally {
       setLoading(false)
     }
   }
 
-  const handleChange = (e) => {
-    setForm({ ...form,
-              [e.target.name]: e.target.value })
-    setFormError('')
-  }
-
   const handleCreate = async (e) => {
     e.preventDefault()
     setFormLoading(true)
+    const revenue = parseFloat(form.actualRevenue)
     try {
-      await createProject({
+      const res = await createProject({
         ...form,
-        actualRevenue: parseFloat(
-          form.actualRevenue)
+        actualRevenue: isNaN(revenue) ? 0 : revenue
       })
+      console.log('Project created:', res.data)
       setForm({
         name: '',
+        description: '',
+        startDate: '',
+        endDate: '',
         projectType: 'CONTRACTUAL',
         actualRevenue: ''
       })
       setShowForm(false)
-      fetchProjects()
+      await fetchProjects()
     } catch (err) {
+      console.error('Failed to create project:', err)
       setFormError(
         err.response?.data?.message
         || 'Failed to create project'
       )
     } finally {
       setFormLoading(false)
+    }
+  }
+
+  const handleToggleStatus = async (project) => {
+    const newStatus = project.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE'
+    try {
+      // Use the generic updateProject but only pass the status if that's all that's needed,
+      // though the service expect a full ProjectRequest usually.
+      // Based on ProjectService.updateProject, it maps all fields.
+      await updateProject(project.id, {
+        name: project.name,
+        description: project.description,
+        startDate: project.startDate,
+        endDate: project.endDate,
+        projectType: project.projectType,
+        actualRevenue: project.actualRevenue,
+        status: newStatus 
+      })
+      await fetchProjects()
+    } catch (err) {
+      console.error('Failed to toggle status:', err)
     }
   }
 
@@ -137,6 +166,51 @@ const Projects = () => {
                     required
                   />
                 </div>
+                <div className="col-md-4">
+                  <label className="form-label"
+                    style={{ fontSize: 13,
+                             fontWeight: 600 }}>
+                    Description
+                  </label>
+                  <input
+                    name="description"
+                    className="form-control
+                               form-control-custom"
+                    placeholder="Brief description"
+                    value={form.description}
+                    onChange={handleChange}
+                  />
+                </div>
+                <div className="col-md-2">
+                  <label className="form-label"
+                    style={{ fontSize: 13,
+                             fontWeight: 600 }}>
+                    Start Date
+                  </label>
+                  <input
+                    name="startDate"
+                    type="date"
+                    className="form-control
+                               form-control-custom"
+                    value={form.startDate}
+                    onChange={handleChange}
+                  />
+                </div>
+                <div className="col-md-2">
+                  <label className="form-label"
+                    style={{ fontSize: 13,
+                             fontWeight: 600 }}>
+                    End Date
+                  </label>
+                  <input
+                    name="endDate"
+                    type="date"
+                    className="form-control
+                               form-control-custom"
+                    value={form.endDate}
+                    onChange={handleChange}
+                  />
+                </div>
                 <div className="col-md-3">
                   <label className="form-label"
                     style={{ fontSize: 13,
@@ -174,15 +248,16 @@ const Projects = () => {
                     required
                   />
                 </div>
-                <div className="col-md-2
+                <div className="col-md-6
                                 d-flex
-                                align-items-end">
+                                align-items-end
+                                justify-content-end">
                   <button
                     type="submit"
-                    className="btn btn-success w-100"
+                    className="btn btn-success px-5 shadow-sm"
                     disabled={formLoading}>
                     {formLoading
-                      ? 'Saving...' : 'Save'}
+                      ? 'Saving...' : 'Save Project'}
                   </button>
                 </div>
               </div>
@@ -205,6 +280,8 @@ const Projects = () => {
               <thead>
                 <tr>
                   <th>Project Name</th>
+                  <th>Description</th>
+                  <th>Timeline</th>
                   <th>Type</th>
                   <th>Revenue</th>
                   <th>Status</th>
@@ -216,6 +293,14 @@ const Projects = () => {
                   <tr key={p.id}>
                     <td>
                       <strong>{p.name}</strong>
+                    </td>
+                    <td style={{ fontSize: 12, maxWidth: 200 }} className="text-truncate">
+                      {p.description || '—'}
+                    </td>
+                    <td style={{ fontSize: 12 }}>
+                      {p.startDate ? new Date(p.startDate).toLocaleDateString() : '—'} 
+                      {' to '} 
+                      {p.endDate ? new Date(p.endDate).toLocaleDateString() : '—'}
                     </td>
                     <td>
                       <span className={
@@ -232,25 +317,33 @@ const Projects = () => {
                     </td>
                     <td>
                       <span style={{
-                        background: '#ebfbee',
-                        color: '#2b8a3e',
+                        background: p.status === 'ACTIVE' ? '#ebfbee' : '#f1f3f5',
+                        color: p.status === 'ACTIVE' ? '#2b8a3e' : '#495057',
                         padding: '3px 10px',
                         borderRadius: 20,
-                        fontSize: 12,
+                        fontSize: 11,
                         fontWeight: 600
                       }}>
                         {p.status}
                       </span>
                     </td>
                     <td>
-                      <button
-                        className="btn
-                          btn-outline-primary
-                          btn-sm"
-                        onClick={() =>
-                          handleViewFinancials(p)}>
-                        Financials
-                      </button>
+                      <div className="d-flex gap-2">
+                        <button
+                          className={`btn btn-sm ${p.status === 'ACTIVE' ? 'btn-outline-danger' : 'btn-outline-success'}`}
+                          style={{ minWidth: 80 }}
+                          onClick={() => handleToggleStatus(p)}>
+                          {p.status === 'ACTIVE' ? 'Deactive' : 'Active'}
+                        </button>
+                        <button
+                          className="btn
+                            btn-outline-primary
+                            btn-sm"
+                          onClick={() =>
+                            handleViewFinancials(p)}>
+                          Financials
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}

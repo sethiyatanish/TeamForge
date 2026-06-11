@@ -3,7 +3,9 @@ import Sidebar from '../../components/Sidebar'
 import Navbar from '../../components/Navbar'
 import {
   addExpense,
-  getMyExpenses
+  getMyExpenses,
+  updateExpense,
+  deleteExpense
 } from '../../api/expenseApi'
 
 const CATEGORIES = [
@@ -37,6 +39,9 @@ const Expenses = () => {
   const [expenses, setExpenses] = useState([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
+  const [isEditing, setIsEditing] = useState(false)
+  const [editingId, setEditingId] = useState(null)
+  
   const [form, setForm] = useState({
     category: 'ELECTRICITY',
     description: '',
@@ -69,30 +74,66 @@ const Expenses = () => {
     setFormError('')
   }
 
-  const handleAdd = async (e) => {
+  const handleEdit = (expense) => {
+    setForm({
+      category: expense.category,
+      description: expense.description,
+      amount: expense.amount,
+      expenseDate: expense.expenseDate
+    })
+    setEditingId(expense.id)
+    setIsEditing(true)
+    setShowForm(true)
+  }
+
+  const handleCancel = () => {
+    setForm({
+      category: 'ELECTRICITY',
+      description: '',
+      amount: '',
+      expenseDate: new Date()
+        .toISOString().split('T')[0]
+    })
+    setIsEditing(false)
+    setEditingId(null)
+    setShowForm(false)
+    setFormError('')
+  }
+
+  const handleSubmit = async (e) => {
     e.preventDefault()
     setFormLoading(true)
     try {
-      await addExpense({
+      const payload = {
         ...form,
         amount: parseFloat(form.amount)
-      })
-      setForm({
-        category: 'ELECTRICITY',
-        description: '',
-        amount: '',
-        expenseDate: new Date()
-          .toISOString().split('T')[0]
-      })
-      setShowForm(false)
+      }
+      
+      if (isEditing) {
+        await updateExpense(editingId, payload)
+      } else {
+        await addExpense(payload)
+      }
+      
+      handleCancel()
       fetchExpenses()
     } catch (err) {
       setFormError(
         err.response?.data?.message
-        || 'Failed to add expense'
+        || `Failed to ${isEditing ? 'update' : 'add'} expense`
       )
     } finally {
       setFormLoading(false)
+    }
+  }
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this expense?')) return
+    try {
+      await deleteExpense(id)
+      fetchExpenses()
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to delete expense')
     }
   }
 
@@ -159,21 +200,21 @@ const Expenses = () => {
               </span>
             </div>
             <button
-              className="btn btn-primary btn-sm"
-              onClick={() =>
-                setShowForm(!showForm)}>
+              className={`btn btn-sm ${showForm ? 'btn-outline-secondary' : 'btn-primary'}`}
+              onClick={showForm ? handleCancel : () => setShowForm(true)}>
               {showForm ? 'Cancel'
                 : '+ Add Expense'}
             </button>
           </div>
 
           {showForm && (
-            <form onSubmit={handleAdd}
+            <form onSubmit={handleSubmit}
               className="mb-4 p-3"
               style={{
                 background: '#f8f9fa',
                 borderRadius: 10
               }}>
+              <h6 className="fw-bold mb-3">{isEditing ? 'Edit Expense' : 'Add New Expense'}</h6>
               {formError && (
                 <div className="alert
                                alert-danger
@@ -255,10 +296,9 @@ const Expenses = () => {
                                 align-items-end">
                   <button
                     type="submit"
-                    className="btn btn-success
-                               w-100"
+                    className={`btn ${isEditing ? 'btn-warning' : 'btn-success'} w-100`}
                     disabled={formLoading}>
-                    {formLoading ? '...' : 'Add'}
+                    {formLoading ? '...' : (isEditing ? 'Update' : 'Add')}
                   </button>
                 </div>
               </div>
@@ -284,6 +324,7 @@ const Expenses = () => {
                   <th>Description</th>
                   <th>Amount</th>
                   <th>Date</th>
+                  <th className="text-end">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -315,6 +356,24 @@ const Expenses = () => {
                       </td>
                       <td style={{ fontSize: 12 }}>
                         {e.expenseDate}
+                      </td>
+                      <td className="text-end">
+                        <div className="d-flex gap-2 justify-content-end">
+                          <button 
+                            className="btn btn-sm btn-outline-primary"
+                            onClick={() => handleEdit(e)}
+                            style={{ padding: '2px 8px', fontSize: 12 }}
+                          >
+                            Edit
+                          </button>
+                          <button 
+                            className="btn btn-sm btn-outline-danger"
+                            onClick={() => handleDelete(e.id)}
+                            style={{ padding: '2px 8px', fontSize: 12 }}
+                          >
+                            Delete
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   )

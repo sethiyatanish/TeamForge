@@ -35,6 +35,29 @@ public class AssignmentController {
                                 projectId, request, agent)));
     }
 
+    @DeleteMapping("/{projectId}/unassign/{employeeId}")
+    @PreAuthorize("hasRole('AGENT')")
+    public ResponseEntity<ApiResponse<Void>> unassign(
+            @PathVariable UUID projectId,
+            @PathVariable UUID employeeId,
+            @AuthenticationPrincipal User agent) {
+        assignmentService.unassignEmployee(projectId, employeeId, agent);
+        return ResponseEntity.ok(
+                ApiResponse.success("Employee unassigned successfully", null));
+    }
+
+    @PutMapping("/{projectId}/assignment/{employeeId}")
+    @PreAuthorize("hasRole('AGENT')")
+    public ResponseEntity<ApiResponse<AssignmentResponse>> updateAssignment(
+            @PathVariable UUID projectId,
+            @PathVariable UUID employeeId,
+            @Valid @RequestBody AssignmentRequest request,
+            @AuthenticationPrincipal User agent) {
+        return ResponseEntity.ok(
+                ApiResponse.success("Assignment updated successfully",
+                        assignmentService.updateAssignment(projectId, employeeId, request, agent)));
+    }
+
     @GetMapping("/{projectId}/financials")
     @PreAuthorize("hasRole('ADMIN') or hasRole('AGENT')")
     public ResponseEntity<ApiResponse<ProjectFinancialsResponse>> getFinancials(

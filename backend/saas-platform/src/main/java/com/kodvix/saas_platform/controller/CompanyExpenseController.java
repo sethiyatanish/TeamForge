@@ -49,6 +49,40 @@ public class CompanyExpenseController {
                                 agent)));
     }
 
+    @GetMapping("/{id}")
+    @PreAuthorize("hasRole('AGENT')")
+    public ResponseEntity<ApiResponse<ExpenseResponse>> getExpense(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal User agent) {
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        "Expense fetched",
+                        expenseService.getExpenseById(id, agent)));
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('AGENT')")
+    public ResponseEntity<ApiResponse<ExpenseResponse>> updateExpense(
+            @PathVariable UUID id,
+            @Valid @RequestBody ExpenseRequest request,
+            @AuthenticationPrincipal User agent) {
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        "Expense updated successfully",
+                        expenseService.updateExpense(id, request, agent)));
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('AGENT')")
+    public ResponseEntity<ApiResponse<Void>> deleteExpense(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal User agent) {
+        expenseService.deleteExpense(id, agent);
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        "Expense deleted successfully", null));
+    }
+
     @GetMapping("/company/{companyId}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<List<ExpenseResponse>>> getByCompany(

@@ -17,4 +17,5 @@ public class ProjectFinancialsResponse {
     private BigDecimal totalExpense;
     private BigDecimal netProfit;
     private List<AssignmentResponse> assignments;
+    private List<ProjectExpenseResponse> projectExpenses;
 }

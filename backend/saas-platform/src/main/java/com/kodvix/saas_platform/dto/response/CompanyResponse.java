@@ -12,6 +12,7 @@ public class CompanyResponse {
     private UUID id;
     private String name;
     private String industry;
+    private boolean isActive;
     private UUID createdBy;
     private LocalDateTime createdAt;
 }

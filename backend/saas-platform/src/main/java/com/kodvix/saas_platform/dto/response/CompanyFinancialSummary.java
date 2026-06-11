@@ -31,4 +31,7 @@ public class CompanyFinancialSummary {
     // breakdown by project type
     private List<ProjectTypeSummary>
             revenueByProjectType;
+
+    // monthly report
+    private List<MonthlyFinancialSummary> monthlyBreakdown;
 }

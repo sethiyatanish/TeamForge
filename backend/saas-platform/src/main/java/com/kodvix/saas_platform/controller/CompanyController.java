@@ -62,6 +62,25 @@ public class CompanyController {
                         companyService.getCompanyById(id)));
     }
 
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<CompanyResponse>> update(
+            @PathVariable UUID id,
+            @Valid @RequestBody CompanyRequest request) {
+        return ResponseEntity.ok(
+                ApiResponse.success("Company updated successfully",
+                        companyService.updateCompany(id, request)));
+    }
+
+    @PatchMapping("/{id}/status")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<CompanyResponse>> toggleStatus(
+            @PathVariable UUID id) {
+        return ResponseEntity.ok(
+                ApiResponse.success("Company status toggled successfully",
+                        companyService.toggleCompanyStatus(id)));
+    }
+
     @GetMapping("/{id}/financial-summary")
     @PreAuthorize("hasRole('ADMIN') or hasRole('AGENT')")
     public ResponseEntity<ApiResponse<CompanyFinancialSummary>>

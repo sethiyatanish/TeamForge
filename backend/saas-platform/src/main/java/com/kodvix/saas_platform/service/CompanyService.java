@@ -46,11 +46,27 @@ public class CompanyService {
         return mapToResponse(company);
     }
 
+    public CompanyResponse updateCompany(UUID id, CompanyRequest request) {
+        Company company = companyRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Company not found"));
+        company.setName(request.getName());
+        company.setIndustry(request.getIndustry());
+        return mapToResponse(companyRepository.save(company));
+    }
+
+    public CompanyResponse toggleCompanyStatus(UUID id) {
+        Company company = companyRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Company not found"));
+        company.setActive(!company.isActive());
+        return mapToResponse(companyRepository.save(company));
+    }
+
     private CompanyResponse mapToResponse(Company company) {
         return CompanyResponse.builder()
                 .id(company.getId())
                 .name(company.getName())
                 .industry(company.getIndustry())
+                .isActive(company.isActive())
                 .createdBy(company.getCreatedBy())
                 .createdAt(company.getCreatedAt())
                 .build();

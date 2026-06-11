@@ -20,6 +20,9 @@ public interface ProjectRepository
     BigDecimal sumRevenueByCompanyId(
             @Param("companyId") UUID companyId);
 
+    @Query("SELECT COALESCE(SUM(p.actualRevenue), 0) FROM Project p WHERE p.companyId = :companyId AND p.createdAt BETWEEN :start AND :end")
+    BigDecimal sumRevenueByCompanyIdAndCreatedAtBetween(@Param("companyId") UUID companyId, @Param("start") java.time.LocalDateTime start, @Param("end") java.time.LocalDateTime end);
+
     //count projects per company
     long countByCompanyId(UUID companyId);
 

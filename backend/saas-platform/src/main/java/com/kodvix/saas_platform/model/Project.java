@@ -30,6 +30,15 @@ public class Project {
     @Column(name = "project_type", nullable = false)
     private ProjectType projectType;
 
+    @Column(columnDefinition = "TEXT")
+    private String description;
+
+    @Column(name = "start_date")
+    private java.time.LocalDate startDate;
+
+    @Column(name = "end_date")
+    private java.time.LocalDate endDate;
+
     @Column(name = "actual_revenue",
             precision = 15, scale = 2)
     @Builder.Default
@@ -47,6 +56,8 @@ public class Project {
 
     @PrePersist
     public void prePersist() {
-        this.createdAt = LocalDateTime.now();
+        if (this.createdAt == null) {
+            this.createdAt = LocalDateTime.now();
+        }
     }
 }

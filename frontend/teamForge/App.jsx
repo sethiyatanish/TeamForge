@@ -4,16 +4,19 @@ import { AuthProvider } from './src/context/AuthContext'
 import PrivateRoute from './src/components/PrivateRoute'
 
 import Login          from './src/pages/Login'
+import Register       from './src/pages/Register'
+import RequestAccess  from './src/pages/RequestAccess'
 import NotFound       from './src/pages/NotFound'
 import AdminDashboard from './src/pages/Admin/AdminDashboard'
 import Companies      from './src/pages/Admin/Companies'
 import CreateAgent    from './src/pages/Admin/CreateAgent'
+import AgentRequests  from './src/pages/Admin/AgentRequests'
 import AgentDashboard from './src/pages/agent/AgentDashboard'
 import Projects       from './src/pages/agent/Projects'
 import Employees      from './src/pages/agent/Employees'
-import Assignments    from './src/pages/agent/Assignments'
 import Financials     from './src/pages/agent/Financials'
 import Expenses       from './src/pages/agent/Expenses'
+import Assignments    from './src/pages/agent/Assignments'
 
 function App() {
   return (
@@ -24,11 +27,18 @@ function App() {
             element={<Navigate to="/login" replace />}
           />
           <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/request-access" element={<RequestAccess />} />
 
           {/* Admin Routes */}
           <Route path="/admin" element={
             <PrivateRoute role="ADMIN">
               <AdminDashboard />
+            </PrivateRoute>
+          } />
+          <Route path="/admin/agent-requests" element={
+            <PrivateRoute role="ADMIN">
+              <AgentRequests />
             </PrivateRoute>
           } />
           <Route path="/admin/companies" element={
@@ -53,14 +63,14 @@ function App() {
               <Projects />
             </PrivateRoute>
           } />
-          <Route path="/agent/employees" element={
-            <PrivateRoute role="AGENT">
-              <Employees />
-            </PrivateRoute>
-          } />
           <Route path="/agent/assignments" element={
             <PrivateRoute role="AGENT">
               <Assignments />
+            </PrivateRoute>
+          } />
+          <Route path="/agent/employees" element={
+            <PrivateRoute role="AGENT">
+              <Employees />
             </PrivateRoute>
           } />
           <Route path="/agent/financials" element={

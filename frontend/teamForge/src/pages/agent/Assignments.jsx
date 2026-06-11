@@ -1,10 +1,12 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import Sidebar from '../../components/Sidebar'
 import Navbar from '../../components/Navbar'
 import { getMyProjects } from '../../api/projectApi'
 import { getMyEmployees } from '../../api/employeeApi'
 import {
-  assignEmployee
+  assignEmployee,
+  unassignEmployee,
+  getProjectFinancials
 } from '../../api/assignmentApi'
 
 const Assignments = () => {
@@ -16,10 +18,28 @@ const Assignments = () => {
     employeeId: '',
     monthsWorked: ''
   })
+  const [currentAssignments, setCurrentAssignments] = useState([])
+  const [loadingAssignments, setLoadingAssignments] = useState(false)
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] =
     useState(false)
+
+  const fetchProjectData = useCallback(async (projectId) => {
+    if (!projectId) {
+      setCurrentAssignments([])
+      return
+    }
+    setLoadingAssignments(true)
+    try {
+      const res = await getProjectFinancials(projectId)
+      setCurrentAssignments(res.data.data.assignments || [])
+    } catch (err) {
+      console.error('Failed to fetch project assignments:', err)
+    } finally {
+      setLoadingAssignments(false)
+    }
+  }, [])
 
   useEffect(() => {
     const fetchData = async () => {
@@ -39,6 +59,10 @@ const Assignments = () => {
     }
     fetchData()
   }, [])
+
+  useEffect(() => {
+    fetchProjectData(form.projectId)
+  }, [form.projectId, fetchProjectData])
 
   const handleChange = (e) => {
     setForm({ ...form,
@@ -62,10 +86,11 @@ const Assignments = () => {
       )
       setResult(res.data.data)
       setForm({
-        projectId: '',
+        ...form,
         employeeId: '',
         monthsWorked: ''
       })
+      fetchProjectData(form.projectId)
     } catch (err) {
       setError(
         err.response?.data?.message
@@ -73,6 +98,16 @@ const Assignments = () => {
       )
     } finally {
       setSubmitting(false)
+    }
+  }
+
+  const handleUnassign = async (empId) => {
+    if (!window.confirm('Are you sure you want to unassign this employee?')) return
+    try {
+      await unassignEmployee(form.projectId, empId)
+      fetchProjectData(form.projectId)
+    } catch (err) {
+      alert(err.response?.data?.message || 'Unassign failed')
     }
   }
 
@@ -90,8 +125,8 @@ const Assignments = () => {
       <div className="main-content">
         <Navbar title="Assign Employees" />
 
-        <div className="row">
-          <div className="col-md-7">
+        <div className="row g-4">
+          <div className="col-lg-7">
             <div className="card-custom">
               <div className="card-custom-title">
                 Deploy Employee to Project
@@ -224,11 +259,58 @@ const Assignments = () => {
                 </form>
               )}
             </div>
+
+            {/* Current Team Section */}
+            {form.projectId && (
+              <div className="card-custom mt-4">
+                <div className="card-custom-title">
+                  Current Project Team
+                </div>
+                {loadingAssignments ? (
+                  <p className="text-center py-3 small">Loading team...</p>
+                ) : currentAssignments.length === 0 ? (
+                  <p className="text-center py-3 text-muted small">No employees assigned to this project yet.</p>
+                ) : (
+                  <div className="table-responsive">
+                    <table className="table table-custom mb-0">
+                      <thead>
+                        <tr>
+                          <th>Employee</th>
+                          <th>Duration</th>
+                          <th>Total Cost</th>
+                          <th></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {currentAssignments.map(a => (
+                          <tr key={a.id}>
+                            <td>
+                              <div className="fw-bold" style={{ fontSize: 13 }}>{a.employeeName}</div>
+                              <div className="text-muted" style={{ fontSize: 11 }}>{a.monthlySalary?.toLocaleString('en-IN')}/mo</div>
+                            </td>
+                            <td style={{ fontSize: 13 }}>{a.monthsWorked} months</td>
+                            <td style={{ fontSize: 13, fontWeight: 600 }}>₹{a.totalExpense?.toLocaleString('en-IN')}</td>
+                            <td className="text-end">
+                              <button 
+                                onClick={() => handleUnassign(a.employeeId)}
+                                className="btn btn-sm btn-outline-danger border-0"
+                              >
+                                ✕
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Cost Preview Panel */}
-          <div className="col-md-5">
-            <div className="card-custom">
+          <div className="col-lg-5">
+            <div className="card-custom sticky-top" style={{ top: 20 }}>
               <div className="card-custom-title">
                 Cost Preview
               </div>

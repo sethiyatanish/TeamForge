@@ -4,6 +4,7 @@ import com.kodvix.saas_platform.dto.request.CreateAgentRequest;
 import com.kodvix.saas_platform.dto.request.LoginRequest;
 import com.kodvix.saas_platform.dto.request.RegisterRequest;
 import com.kodvix.saas_platform.dto.response.AuthResponse;
+import com.kodvix.saas_platform.dto.response.UserResponse;
 import com.kodvix.saas_platform.enums.Role;
 import com.kodvix.saas_platform.model.User;
 import com.kodvix.saas_platform.repository.UserRepository;
@@ -22,6 +23,29 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
+
+    public UserResponse mapToUserResponse(User user) {
+        return UserResponse.builder()
+                .id(user.getId())
+                .name(user.getName())
+                .email(user.getEmail())
+                .role(user.getRole())
+                .companyId(user.getCompanyId())
+                .createdAt(user.getCreatedAt())
+                .build();
+    }
+
+    public UserResponse updateProfile(User user, RegisterRequest request) {
+        User existingUser = userRepository.findById(user.getId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        existingUser.setName(request.getName());
+        // Email update might require more logic (validation, etc.), keeping it simple for now
+        existingUser.setEmail(request.getEmail());
+        if (request.getPassword() != null && !request.getPassword().isEmpty()) {
+            existingUser.setPassword(passwordEncoder.encode(request.getPassword()));
+        }
+        return mapToUserResponse(userRepository.save(existingUser));
+    }
 
     public AuthResponse register(RegisterRequest request) {
         if (request.getRole() == Role.AGENT) {

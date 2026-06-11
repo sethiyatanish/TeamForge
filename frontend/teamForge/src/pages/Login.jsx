@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { loginUser } from '../api/authApi'
 
@@ -99,6 +99,14 @@ const Login = () => {
               : 'Sign In'}
           </button>
         </form>
+        <div className="mt-3 text-center">
+          <p style={{ fontSize: '13px', color: '#868e96', marginBottom: '8px' }}>
+            Don't have an account? <Link to="/register">Register Admin</Link>
+          </p>
+          <p style={{ fontSize: '13px', color: '#868e96' }}>
+            Are you an agent? <Link to="/request-access">Request Access</Link>
+          </p>
+        </div>
       </div>
     </div>
   )

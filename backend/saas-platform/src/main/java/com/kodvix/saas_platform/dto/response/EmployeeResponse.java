@@ -13,7 +13,12 @@ public class EmployeeResponse {
     private UUID id;
     private UUID companyId;
     private String name;
+    private String email;
+    private String phoneNumber;
     private String role;
+    private String department;
+    private LocalDateTime joiningDate;
+    private String address;
     private BigDecimal monthlySalary;
     private LocalDateTime createdAt;
 }

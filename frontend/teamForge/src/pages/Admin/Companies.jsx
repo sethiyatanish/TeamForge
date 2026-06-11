@@ -102,10 +102,7 @@ const Companies = () => {
   const [formError, setFormError] = useState('')
   const [formLoading, setFormLoading] = useState(false)
   const [summary, setSummary] = useState(null)
-  const [summaryLoading, setSummaryLoading] =
-    useState(false)
-  const [selectedCompany, setSelectedCompany] =
-    useState(null)
+  const [selectedCompany, setSelectedCompany] = useState(null)
 
   useEffect(() => {
     fetchCompanies()

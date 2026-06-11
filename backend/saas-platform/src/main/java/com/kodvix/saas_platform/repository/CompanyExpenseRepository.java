@@ -18,9 +18,14 @@ public interface CompanyExpenseRepository
     List<CompanyExpense> findByCompanyId(
             UUID companyId);
 
+    java.util.Optional<CompanyExpense> findByIdAndCompanyId(UUID id, UUID companyId);
+
     @Query("SELECT COALESCE(SUM(e.amount), 0) " +
             "FROM CompanyExpense e " +
             "WHERE e.companyId = :companyId")
     BigDecimal sumExpenseByCompanyId(
             @Param("companyId") UUID companyId);
+
+    @Query("SELECT COALESCE(SUM(e.amount), 0) FROM CompanyExpense e WHERE e.companyId = :companyId AND e.createdAt BETWEEN :start AND :end")
+    BigDecimal sumExpenseByCompanyIdAndCreatedAtBetween(@Param("companyId") UUID companyId, @Param("start") java.time.LocalDateTime start, @Param("end") java.time.LocalDateTime end);
 }

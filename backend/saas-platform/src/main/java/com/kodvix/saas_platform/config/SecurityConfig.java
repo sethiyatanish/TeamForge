@@ -31,7 +31,27 @@ public class SecurityConfig {
                 .cors(cors -> {})
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/v1/auth/**").permitAll()
+                        // 1. ALLOW REACT FRONTEND FILES TO LOAD WITHOUT A TOKEN
+                        .requestMatchers(
+                                "/",
+                                "/index.html",
+                                "/assets/**",
+                                "/static/**",
+                                "/*.js",
+                                "/*.css",
+                                "/*.ico",
+                                "/*.json",
+                                "/*.png",
+                                "/*.svg",
+                                "/*.jpg"
+                        ).permitAll()
+                        // 2. ALLOW AUTHENTICATION APIs
+                        .requestMatchers(
+                                "/api/v1/auth/register",
+                                "/api/v1/auth/login",
+                                "/api/v1/onboarding/request"
+                        ).permitAll()
+                        // 3. REQUIRE A TOKEN FOR ALL OTHER BACKEND APIs
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session

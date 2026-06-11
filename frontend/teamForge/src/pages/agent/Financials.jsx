@@ -141,6 +141,39 @@ const Financials = () => {
                   </div>
                 </div>
 
+                {/* 🔥 Monthly Performance Table */}
+                <div className="card-custom">
+                  <div className="card-custom-title">
+                    Monthly Performance (Last 6 Months)
+                  </div>
+                  <div className="table-responsive">
+                    <table className="table table-custom w-100">
+                      <thead>
+                        <tr>
+                          <th>Month</th>
+                          <th>Revenue</th>
+                          <th>Expense</th>
+                          <th>Profit / Loss</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {summary.monthlyBreakdown?.map((m, i) => (
+                          <tr key={i}>
+                            <td><strong>{m.month}</strong></td>
+                            <td>₹{m.revenue?.toLocaleString('en-IN')}</td>
+                            <td style={{ color: '#c92a2a' }}>₹{m.expense?.toLocaleString('en-IN')}</td>
+                            <td>
+                              <span className={m.profit >= 0 ? 'badge-profit' : 'badge-loss'}>
+                                ₹{Math.abs(m.profit)?.toLocaleString('en-IN')} {m.profit >= 0 ? 'PROFIT' : 'LOSS'}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
                 {/* 🔥 Expense Breakdown Row */}
                 <div
                   style={{
@@ -303,109 +336,65 @@ const Financials = () => {
 
             {/* Selected Project Details */}
             {selectedProject && (
-              <div className="card-custom">
+              <div className="card-custom scale-in">
                 <div className="card-custom-title">
-                  {selectedProject.name} — Details
+                  {selectedProject.name} — Financial Performance
                 </div>
 
                 {projFinLoading ? (
-                  <div className="text-center py-4">
-                    <div className="spinner-border
-                                    text-primary" />
+                  <div className="text-center py-5">
+                    <div className="spinner-border text-primary" />
                   </div>
                 ) : projectFin ? (
                   <>
-                    <div className="row g-3 mb-4">
+                    <div className="row g-4 mb-4">
                       <div className="col-md-4">
-                        <div className="financial-card
-                                        revenue">
-                          <div className="label">
-                            Revenue
-                          </div>
+                        <div className="financial-card revenue">
+                          <div className="label">Project Revenue</div>
                           <div className="amount">
-                            ₹{projectFin
-                                .actualRevenue
-                                ?.toLocaleString(
-                                  'en-IN')}
+                            ₹{projectFin.actualRevenue?.toLocaleString('en-IN')}
                           </div>
                         </div>
                       </div>
                       <div className="col-md-4">
-                        <div className="financial-card
-                                        expense">
-                          <div className="label">
-                            Expense
-                          </div>
+                        <div className="financial-card expense">
+                          <div className="label">Distributed Cost</div>
                           <div className="amount">
-                            ₹{projectFin
-                                .totalExpense
-                                ?.toLocaleString(
-                                  'en-IN')}
+                            ₹{projectFin.totalExpense?.toLocaleString('en-IN')}
+                          </div>
+                          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>
+                            (Total Company Cost / Project Count)
                           </div>
                         </div>
                       </div>
                       <div className="col-md-4">
-                        <div className="financial-card
-                                        profit">
-                          <div className="label">
-                            Profit
-                          </div>
+                        <div className="financial-card profit">
+                          <div className="label">Project Contribution</div>
                           <div className="amount">
-                            ₹{projectFin
-                                .netProfit
-                                ?.toLocaleString(
-                                  'en-IN')}
+                            ₹{projectFin.netProfit?.toLocaleString('en-IN')}
                           </div>
                         </div>
                       </div>
                     </div>
 
-                    {projectFin.assignments?.length
-                      > 0 && (
-                      <table className="table
-                                        table-custom
-                                        w-100">
-                        <thead>
-                          <tr>
-                            <th>Employee</th>
-                            <th>Salary/Month</th>
-                            <th>Months</th>
-                            <th>Total Cost</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {projectFin.assignments
-                            .map((a, i) => (
-                            <tr key={i}>
-                              <td>
-                                <strong>
-                                  {a.employeeName}
-                                </strong>
-                              </td>
-                              <td>
-                                ₹{a.monthlySalary
-                                    ?.toLocaleString(
-                                      'en-IN')}
-                              </td>
-                              <td>
-                                {a.monthsWorked}
-                              </td>
-                              <td>
-                                <strong>
-                                  ₹{a.totalExpense
-                                      ?.toLocaleString(
-                                        'en-IN')}
-                                </strong>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    )}
+                    <div style={{ 
+                      background: '#f8fafc', 
+                      padding: '20px', 
+                      borderRadius: '12px', 
+                      fontSize: '14px', 
+                      lineHeight: '1.6',
+                      border: '1px solid var(--border-color)'
+                    }}>
+                      <h6 style={{ fontWeight: 700, marginBottom: '10px', color: 'var(--text-main)' }}>Understanding these numbers:</h6>
+                      <p className="mb-0 text-muted">
+                        In the distributed costing model, the <strong>Distributed Cost</strong> represents this project's equal share of the total company monthly payroll and infrastructure expenses. 
+                        The <strong>Contribution</strong> shows how much this specific project contributes to the company's net bottom line after covering its share of all overheads.
+                      </p>
+                    </div>
                   </>
                 ) : (
                   <div className="empty-state">
-                    <p>No data available.</p>
+                    <p>No financial data found for this project.</p>
                   </div>
                 )}
               </div>

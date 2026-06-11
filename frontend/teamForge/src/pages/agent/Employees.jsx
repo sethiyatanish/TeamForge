@@ -11,7 +11,14 @@ const Employees = () => {
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState({
-    name: '', role: '', monthlySalary: ''
+    name: '',
+    email: '',
+    phoneNumber: '',
+    role: '',
+    department: '',
+    joiningDate: new Date().toISOString().split('T')[0],
+    monthlySalary: '',
+    address: ''
   })
   const [formError, setFormError] = useState('')
   const [formLoading, setFormLoading] =
@@ -41,17 +48,26 @@ const Employees = () => {
   const handleAdd = async (e) => {
     e.preventDefault()
     setFormLoading(true)
+    const salary = parseFloat(form.monthlySalary)
     try {
       await addEmployee({
         ...form,
-        monthlySalary: parseFloat(
-          form.monthlySalary)
+        monthlySalary: isNaN(salary) ? 0 : salary
       })
-      setForm({ name: '', role: '',
-                monthlySalary: '' })
+      setForm({
+        name: '',
+        email: '',
+        phoneNumber: '',
+        role: '',
+        department: '',
+        joiningDate: new Date().toISOString().split('T')[0],
+        monthlySalary: '',
+        address: ''
+      })
       setShowForm(false)
       fetchEmployees()
     } catch (err) {
+      console.error('Failed to add employee:', err)
       setFormError(
         err.response?.data?.message
         || 'Failed to add employee'
@@ -84,10 +100,11 @@ const Employees = () => {
 
           {showForm && (
             <form onSubmit={handleAdd}
-                  className="mb-4 p-3"
+                  className="mb-4 p-4"
                   style={{
                     background: '#f8f9fa',
-                    borderRadius: 10
+                    borderRadius: 16,
+                    border: '1px solid var(--border-color)'
                   }}>
               {formError && (
                 <div className="alert alert-danger
@@ -97,63 +114,99 @@ const Employees = () => {
               )}
               <div className="row g-3">
                 <div className="col-md-4">
-                  <label className="form-label"
-                    style={{ fontSize: 13,
-                             fontWeight: 600 }}>
-                    Full Name *
-                  </label>
+                  <label className="form-label small fw-bold">Full Name *</label>
                   <input
                     name="name"
-                    className="form-control
-                               form-control-custom"
-                    placeholder="e.g. Sara Khan"
+                    className="form-control form-control-custom"
+                    placeholder="Sara Khan"
                     value={form.name}
                     onChange={handleChange}
                     required
                   />
                 </div>
+                <div className="col-md-4">
+                  <label className="form-label small fw-bold">Email Address *</label>
+                  <input
+                    name="email"
+                    type="email"
+                    className="form-control form-control-custom"
+                    placeholder="sara@company.com"
+                    value={form.email}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+                <div className="col-md-4">
+                  <label className="form-label small fw-bold">Phone Number</label>
+                  <input
+                    name="phoneNumber"
+                    className="form-control form-control-custom"
+                    placeholder="+91 9876543210"
+                    value={form.phoneNumber}
+                    onChange={handleChange}
+                  />
+                </div>
+                
                 <div className="col-md-3">
-                  <label className="form-label"
-                    style={{ fontSize: 13,
-                             fontWeight: 600 }}>
-                    Role / Designation *
-                  </label>
+                  <label className="form-label small fw-bold">Role / Designation *</label>
                   <input
                     name="role"
-                    className="form-control
-                               form-control-custom"
-                    placeholder="e.g. Developer"
+                    className="form-control form-control-custom"
+                    placeholder="Software Engineer"
                     value={form.role}
                     onChange={handleChange}
                     required
                   />
                 </div>
                 <div className="col-md-3">
-                  <label className="form-label"
-                    style={{ fontSize: 13,
-                             fontWeight: 600 }}>
-                    Monthly Salary (₹) *
-                  </label>
+                  <label className="form-label small fw-bold">Department</label>
+                  <input
+                    name="department"
+                    className="form-control form-control-custom"
+                    placeholder="Engineering"
+                    value={form.department}
+                    onChange={handleChange}
+                  />
+                </div>
+                <div className="col-md-3">
+                  <label className="form-label small fw-bold">Joining Date</label>
+                  <input
+                    name="joiningDate"
+                    type="date"
+                    className="form-control form-control-custom"
+                    value={form.joiningDate}
+                    onChange={handleChange}
+                  />
+                </div>
+                <div className="col-md-3">
+                  <label className="form-label small fw-bold">Monthly Salary (₹) *</label>
                   <input
                     name="monthlySalary"
                     type="number"
-                    className="form-control
-                               form-control-custom"
-                    placeholder="e.g. 85000"
+                    className="form-control form-control-custom"
+                    placeholder="85000"
                     value={form.monthlySalary}
                     onChange={handleChange}
                     required
                   />
                 </div>
-                <div className="col-md-2
-                                d-flex
-                                align-items-end">
+                <div className="col-md-12">
+                  <label className="form-label small fw-bold">Home Address</label>
+                  <textarea
+                    name="address"
+                    className="form-control form-control-custom"
+                    placeholder="Full postal address..."
+                    rows="2"
+                    value={form.address}
+                    onChange={handleChange}
+                  ></textarea>
+                </div>
+                <div className="col-md-12 text-end">
                   <button
                     type="submit"
-                    className="btn btn-success w-100"
+                    className="btn btn-primary px-5"
                     disabled={formLoading}>
-                    {formLoading ? 'Adding...'
-                                 : 'Add'}
+                    {formLoading ? 'Adding...' : 'Add Employee'}
                   </button>
                 </div>
               </div>
@@ -171,63 +224,46 @@ const Employees = () => {
                  Add your first team member.</p>
             </div>
           ) : (
-            <table className="table
-                              table-custom w-100">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Name</th>
-                  <th>Role</th>
-                  <th>Monthly Salary</th>
-                  <th>Joined</th>
-                </tr>
-              </thead>
-              <tbody>
-                {employees.map((e, i) => (
-                  <tr key={e.id}>
-                    <td style={{
-                      color: '#adb5bd',
-                      fontSize: 12
-                    }}>
-                      {i + 1}
-                    </td>
-                    <td>
-                      <strong>{e.name}</strong>
-                    </td>
-                    <td>
-                      <span style={{
-                        background: '#f8f9fa',
-                        padding: '3px 10px',
-                        borderRadius: 20,
-                        fontSize: 12
-                      }}>
-                        {e.role}
-                      </span>
-                    </td>
-                    <td>
-                      <strong>
-                        ₹{e.monthlySalary
-                            ?.toLocaleString(
-                              'en-IN')}
-                      </strong>
-                      <span style={{
-                        fontSize: 11,
-                        color: '#adb5bd',
-                        marginLeft: 4
-                      }}>
-                        /month
-                      </span>
-                    </td>
-                    <td style={{ fontSize: 12 }}>
-                      {e.createdAt
-                        ? new Date(e.createdAt)
-                            .toLocaleDateString()
-                        : '—'}
-                    </td>
+            <div className="table-responsive">
+              <table className="table table-custom w-100">
+                <thead>
+                  <tr>
+                    <th>Employee Details</th>
+                    <th>Contact Info</th>
+                    <th>Department & Role</th>
+                    <th>Salary</th>
+                    <th>Joining Date</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {employees.map((e) => (
+                    <tr key={e.id}>
+                      <td>
+                        <div className="fw-bold">{e.name}</div>
+                        <div className="small text-muted" style={{ fontSize: 11 }}>ID: {e.id.substring(0,8)}</div>
+                      </td>
+                      <td>
+                        <div style={{ fontSize: 13 }}>{e.email}</div>
+                        <div className="text-muted" style={{ fontSize: 11 }}>{e.phoneNumber || 'N/A'}</div>
+                      </td>
+                      <td>
+                        <div className="fw-bold" style={{ fontSize: 13 }}>{e.role}</div>
+                        <div className="text-muted" style={{ fontSize: 11 }}>{e.department || 'N/A'}</div>
+                      </td>
+                      <td>
+                        <div className="fw-bold">₹{e.monthlySalary?.toLocaleString('en-IN')}</div>
+                        <div className="text-muted" style={{ fontSize: 10 }}>per month</div>
+                      </td>
+                      <td>
+                        <div style={{ fontSize: 13 }}>
+                          {e.joiningDate ? new Date(e.joiningDate).toLocaleDateString() : '—'}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
       </div>

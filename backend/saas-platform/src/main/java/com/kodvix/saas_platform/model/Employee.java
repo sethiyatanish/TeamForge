@@ -24,8 +24,23 @@ public class Employee {
     @Column(nullable = false)
     private String name;
 
+    @Column(nullable = false, unique = true)
+    private String email;
+
+    @Column(name = "phone_number")
+    private String phoneNumber;
+
     @Column(nullable = false)
     private String role;
+
+    @Column(name = "department")
+    private String department;
+
+    @Column(name = "joining_date")
+    private LocalDateTime joiningDate;
+
+    @Column(columnDefinition = "TEXT")
+    private String address;
 
     @Column(name = "monthly_salary",
             nullable = false, precision = 15, scale = 2)
@@ -36,6 +51,8 @@ public class Employee {
 
     @PrePersist
     public void prePersist() {
-        this.createdAt = LocalDateTime.now();
+        if (this.createdAt == null) {
+            this.createdAt = LocalDateTime.now();
+        }
     }
 }

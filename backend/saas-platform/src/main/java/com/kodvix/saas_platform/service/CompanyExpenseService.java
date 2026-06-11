@@ -55,6 +55,32 @@ public class CompanyExpenseService {
                 .collect(Collectors.toList());
     }
 
+    public ExpenseResponse getExpenseById(UUID id, User agent) {
+        return mapToResponse(expenseRepository
+                .findByIdAndCompanyId(id, agent.getCompanyId())
+                .orElseThrow(() -> new RuntimeException("Expense not found or access denied")));
+    }
+
+    public ExpenseResponse updateExpense(UUID id, ExpenseRequest request, User agent) {
+        CompanyExpense expense = expenseRepository
+                .findByIdAndCompanyId(id, agent.getCompanyId())
+                .orElseThrow(() -> new RuntimeException("Expense not found or access denied"));
+        
+        expense.setAmount(request.getAmount());
+        expense.setCategory(request.getCategory());
+        expense.setDescription(request.getDescription());
+        expense.setExpenseDate(request.getExpenseDate());
+        
+        return mapToResponse(expenseRepository.save(expense));
+    }
+
+    public void deleteExpense(UUID id, User agent) {
+        CompanyExpense expense = expenseRepository
+                .findByIdAndCompanyId(id, agent.getCompanyId())
+                .orElseThrow(() -> new RuntimeException("Expense not found or access denied"));
+        expenseRepository.delete(expense);
+    }
+
     public List<ExpenseResponse>
     getExpensesByCompanyId(UUID companyId) {
         companyRepository.findById(companyId)
